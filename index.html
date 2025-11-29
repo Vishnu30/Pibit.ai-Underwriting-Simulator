@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pibit.ai – AI Underwriting Workflow Simulator (Concept)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div class="brand-text">
+          <h1>Pibit.ai Underwriting Simulator</h1>
+          <p>Explore how AI-driven underwriting flows from raw data to decisions.</p>
+        </div>
+      </div>
+      <span class="tag">Platform PM concept • Static demo</span>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: INPUTS & SCENARIOS -->
+      <section class="panel left-panel">
+        <h2 class="panel-title">Start with a scenario</h2>
+        <p class="panel-subtitle">
+          Click a scenario to see the full workflow. You can then tweak inputs on the left.
+        </p>
+
+        <div class="scenario-row">
+          <button class="scenario-card active" data-scenario="clean_motor">
+            <span class="scenario-title">Clean Motor – Salaried</span>
+            <span class="scenario-meta">Good data • Low risk • Fast pass</span>
+          </button>
+          <button class="scenario-card" data-scenario="sme_messy">
+            <span class="scenario-title">SME – Messy Docs</span>
+            <span class="scenario-meta">Semi-structured data • Mid risk</span>
+          </button>
+          <button class="scenario-card" data-scenario="health_claim_heavy">
+            <span class="scenario-title">Health – Claim Heavy</span>
+            <span class="scenario-meta">Stable income • High historic claims</span>
+          </button>
+          <button class="scenario-card" data-scenario="thin_file_loan">
+            <span class="scenario-title">Personal Loan – Thin File</span>
+            <span class="scenario-meta">Sparse data • Model uncertainty</span>
+          </button>
+        </div>
+
+        <div class="divider-label">Or customise inputs</div>
+
+        <div class="field-group">
+          <h3 class="group-title">Applicant profile</h3>
+          <div class="field">
+            <label for="applicantType">Line of business</label>
+            <select id="applicantType">
+              <option value="motor">Motor Insurance</option>
+              <option value="health">Health Insurance</option>
+              <option value="sme">SME / Commercial</option>
+              <option value="loan">Personal Loan</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Data sources available</label>
+            <div class="pill-row" data-group="dataSources">
+              <button class="pill" data-value="pan">PAN / KYC</button>
+              <button class="pill" data-value="bank">Bank Statements</button>
+              <button class="pill" data-value="gst">GST Returns</button>
+              <button class="pill" data-value="salary">Salary Slips</button>
+              <button class="pill" data-value="medical">Medical Reports</button>
+              <button class="pill" data-value="driving">Driving History</button>
+              <button class="pill" data-value="claims">Previous Claims</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Document quality</label>
+            <div class="pill-row" data-group="docQuality">
+              <button class="pill" data-value="clean">Clean / structured</button>
+              <button class="pill" data-value="semi">Semi-structured</button>
+              <button class="pill" data-value="noisy">Noisy / unclear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <h3 class="group-title">Risk signals</h3>
+          <div class="pill-row" data-group="riskSignals">
+            <button class="pill" data-value="incomeUnstable">Income unstable (last 6 months)</button>
+            <button class="pill" data-value="multiClaims">Multiple claims in 3 years</button>
+            <button class="pill" data-value="bankErratic">Erratic bank flows</button>
+            <button class="pill" data-value="thinFile">Thin file / sparse data</button>
+            <button class="pill" data-value="stable">Everything looks stable</button>
+          </div>
+        </div>
+
+        <button id="simulateBtn" class="primary-btn">
+          ▶ Run workflow simulation
+        </button>
+
+        <p class="hint">
+          This is a front-end only concept. No real underwriting is performed and no data is stored.
+        </p>
+      </section>
+
+      <!-- RIGHT: WORKFLOW OUTPUT -->
+      <section class="panel right-panel">
+        <div id="emptyState" class="empty-state">
+          <h2>Explore an underwriting journey</h2>
+          <p>
+            Pick a scenario like “Clean Motor – Salaried” and watch how it flows through ingestion,
+            enrichment, AI scoring, rules, and final decision. This mirrors how a platform like
+            Pibit.ai orchestrates underwriting at scale.
+          </p>
+          <ul>
+            <li>See how <strong>data quality</strong> changes latency &amp; confidence</li>
+            <li>Understand what drives the <strong>AI risk score</strong></li>
+            <li>Check which <strong>business rules</strong> trigger manual review</li>
+            <li>Get a simple <strong>decision summary</strong> for each case</li>
+          </ul>
+        </div>
+
+        <div id="resultsWrapper" class="hidden">
+          <section class="results-section">
+            <div class="section-header">
+              <h3>Workflow timeline</h3>
+              <span id="scenarioLabel" class="chip"></span>
+            </div>
+            <div class="timeline">
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-index">1</span>
+                  <span class="step-title">Document ingestion</span>
+                </div>
+                <div class="step-body" id="stepIngestion"></div>
+              </div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-index">2</span>
+                  <span class="step-title">Data enrichment</span>
+                </div>
+                <div class="step-body" id="stepEnrichment"></div>
+              </div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-index">3</span>
+                  <span class="step-title">AI risk scoring</span>
+                </div>
+                <div class="step-body" id="stepModel"></div>
+              </div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-index">4</span>
+                  <span class="step-title">Rules &amp; governance</span>
+                </div>
+                <div class="step-body" id="stepRules"></div>
+              </div>
+              <div class="step-card decision-card">
+                <div class="step-header">
+                  <span class="step-index">5</span>
+                  <span class="step-title">Final decision</span>
+                </div>
+                <div class="step-body" id="stepDecision"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="results-section">
+            <div class="section-header">
+              <h3>Performance &amp; platform view</h3>
+            </div>
+            <div id="platformSummary" class="platform-summary"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>
+        Designed as a concept product demo for Pibit.ai • Built as a static HTML/CSS/JS experience to showcase
+        platform &amp; underwriting product thinking.
+      </span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
